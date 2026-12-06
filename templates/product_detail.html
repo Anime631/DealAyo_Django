@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - DealAyo{% endblock %}
+
+{% block content %}
+<div class="bg-white p-6 rounded shadow">
+    {% if product.image_url %}
+    <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-64 object-cover mb-4">
+    {% endif %}
+
+    <h1 class="text-2xl font-bold mb-2">{{ product.name }}</h1>
+    <p class="text-gray-500 mb-4">Category: {{ product.category.name }}</p>
+
+    <p class="text-blue-700 text-xl font-bold">NPR {{ product.price }}</p>
+    {% if product.old_price %}
+    <p class="text-gray-500 line-through">NPR {{ product.old_price }}</p>
+    {% endif %}
+
+    <p class="mt-4">{{ product.description }}</p>
+
+    {% if product.in_stock %}
+    <p class="text-green-600 font-bold mt-4">In Stock</p>
+    {% else %}
+    <p class="text-red-600 font-bold mt-4">Out of Stock</p>
+    {% endif %}
+
+    <a href="#" class="inline-block bg-blue-700 text-white px-4 py-2 rounded mt-4">Add to Cart</a>
+    <a href="/" class="inline-block bg-gray-200 px-4 py-2 rounded mt-4 ml-2">Back to Home</a>
+</div>
+{% endblock %}

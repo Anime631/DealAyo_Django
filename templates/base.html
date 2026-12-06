@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DealAyo{% endblock %}</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 text-gray-900 flex flex-col min-h-screen">
+
+    <div class="bg-blue-800 text-white text-sm">
+        <div class="max-w-6xl mx-auto px-4 py-1 flex flex-col sm:flex-row justify-between">
+            <p>Phone: 9801877999</p>
+            <p>Online Shopping in Nepal</p>
+        </div>
+    </div>
+
+    <header class="bg-white shadow">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row gap-4 md:items-center">
+            <a href="/" class="text-2xl font-bold text-blue-700">DealAyo</a>
+
+            <form method="get" action="/" class="flex flex-1">
+                <input type="text" name="q" placeholder="Search products..."
+                       class="border border-gray-300 rounded-l px-3 py-2 w-full">
+                <button type="submit" class="bg-blue-700 text-white px-4 py-2 rounded-r">Search</button>
+            </form>
+
+            <nav class="space-x-4">
+                <a href="/" class="hover:text-blue-700">Home</a>
+                <a href="/cart/" class="hover:text-blue-700">Cart</a>
+                <a href="/login/" class="hover:text-blue-700">Login</a>
+            </nav>
+        </div>
+
+        <div class="border-t">
+            <div class="max-w-6xl mx-auto px-4 py-2 flex gap-4 overflow-x-auto text-sm">
+                <a href="#" class="whitespace-nowrap hover:text-blue-700">Electronics</a>
+                <a href="#" class="whitespace-nowrap hover:text-blue-700">Home &amp; Furniture</a>
+                <a href="#" class="whitespace-nowrap hover:text-blue-700">Kitchen Appliances</a>
+                <a href="#" class="whitespace-nowrap hover:text-blue-700">Television</a>
+                <a href="#" class="whitespace-nowrap hover:text-blue-700">Washing Machine</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-1">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="bg-gray-900 text-white mt-10">
+        <div class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
+            <div>
+                <h3 class="font-bold mb-2">DealAyo</h3>
+                <p>Online shopping in Nepal for electronics, clothing and more.</p>
+            </div>
+            <div>
+                <h3 class="font-bold mb-2">Quick Links</h3>
+                <p><a href="/" class="hover:underline">Home</a></p>
+                <p><a href="/cart/" class="hover:underline">Cart</a></p>
+                <p><a href="/login/" class="hover:underline">Login</a></p>
+            </div>
+            <div>
+                <h3 class="font-bold mb-2">Contact</h3>
+                <p>Deal Ayo Pvt Ltd</p>
+                <p>Khumaltar-15, Lalitpur, Nepal</p>
+                <p>Phone: 9801877999</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

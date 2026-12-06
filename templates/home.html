@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - DealAyo{% endblock %}
+
+{% block content %}
+    <h1 class="text-3xl font-bold mb-2">Welcome to DealAyo</h1>
+    <p class="mb-6">Online shopping in Nepal - electronics, home appliances and more.</p>
+
+    <h2 class="text-xl font-bold mb-4">Shop by Category</h2>
+<div class="mb-8">
+    {% for category in categories %}
+    <a href="/category/{{ category.id }}/" class="inline-block bg-white shadow px-4 py-2 mr-2 mb-2 hover:text-blue-700">{{ category.name }}</a>
+    {% endfor %}
+</div>
+
+    <h2 class="text-xl font-bold mb-4">Featured Products</h2>
+    {% if q %}
+    <p class="mb-4">Showing results for "{{ q }}"</p>
+{% endif %}
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {% for product in products %}
+        <div class="bg-white p-4 shadow">
+            {% if product.image_url %}
+    <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-40 object-cover mb-3">
+{% endif %}
+            <h3 class="font-bold mb-2">
+                 <a href="/product/{{ product.id }}/" class="hover:text-blue-700">{{ product.name }}</a>
+            </h3>
+            <p class="text-blue-700 font-bold">NPR {{ product.price }}</p>
+            <p class="text-gray-500 line-through text-sm">NPR {{ product.old_price }}</p>
+            <button class="add-cart-btn" data-product-id="{{ product.id }}">Add to Cart</button>
+            <button class="wishlist-btn inline-block bg-pink-600 text-white px-3 py-1 mt-3" data-product-id="{{ product.id }}">Add to Wishlist</button>
+            <a href="/compare/add/{{ product.id }}/" class="inline-block bg-yellow-500 text-white px-3 py-1 mt-3">Compare</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% csrf_token %}
+<script>
+document.querySelectorAll('.add-cart-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        fetch('/api/cart/add/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({product: Number(btn.dataset.productId), quantity: 1})
+        }).then(function(response) {
+            if (response.status === 403) {
+                window.location.href = '/login/';
+            } else {
+                btn.textContent = 'Added ✓';
+            }
+        });
+    });
+});
+</script>
+<script>
+document.querySelectorAll('.wishlist-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        fetch('/api/wishlist/add/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({product: Number(btn.dataset.productId)})
+        }).then(function(response) {
+            if (response.status === 403) {
+                window.location.href = '/login/';
+            } else {
+                btn.textContent = 'Wishlisted ✓';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

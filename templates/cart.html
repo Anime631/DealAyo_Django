@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Cart - DealAyo{% endblock %}
+
+{% block content %}
+    <h1 class="text-3xl font-bold mb-6">Your Cart</h1>
+
+    <div id="cart-items"></div>
+    <p id="cart-total" class="text-xl font-bold mt-4"></p>
+
+    <a href="/" class="inline-block bg-gray-700 text-white px-3 py-1 mt-4">Continue Shopping</a>
+
+    {% csrf_token %}
+    <script>
+    function loadCart() {
+        fetch('/api/cart/')
+        .then(function(response) {
+            if (response.status === 403) {
+                window.location.href = '/login/';
+                return [];
+            }
+            return response.json();
+        })
+        .then(function(items) {
+            var box = document.getElementById('cart-items');
+            var totalEl = document.getElementById('cart-total');
+            box.innerHTML = '';
+
+            if (!items || items.length === 0) {
+                box.innerHTML = '<p>Your cart is empty.</p>';
+                totalEl.textContent = '';
+                return;
+            }
+
+            var total = 0;
+            items.forEach(function(item) {
+                var lineTotal = item.product_price * item.quantity;
+                total = total + lineTotal;
+                box.innerHTML += '<div class="bg-white p-4 shadow mb-3 flex justify-between items-center">'
+                    + '<div><p class="font-bold">' + item.product_name + '</p>'
+                    + '<p class="text-sm text-gray-600">NPR ' + item.product_price + ' x ' + item.quantity + ' = NPR ' + lineTotal + '</p></div>'
+                    + '<button class="remove-btn bg-red-600 text-white px-3 py-1" data-item-id="' + item.id + '">Remove</button>'
+                    + '</div>';
+            });
+            totalEl.textContent = 'Total: NPR ' + total;
+
+            document.querySelectorAll('.remove-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    fetch('/api/cart/remove/' + btn.dataset.itemId + '/', {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                        }
+                    }).then(function() {
+                        loadCart();
+                    });
+                });
+            });
+        });
+    }
+    loadCart();
+    </script>
+{% endblock %}

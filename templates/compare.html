@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Compare - DealAyo{% endblock %}
+
+{% block content %}
+    <h1 class="text-3xl font-bold mb-6">Compare Products</h1>
+
+    {% if products %}
+    <table class="w-full bg-white shadow">
+        <tr>
+            <th class="border p-2 text-left">Feature</th>
+            {% for product in products %}
+            <th class="border p-2">{{ product.name }}</th>
+            {% endfor %}
+        </tr>
+        <tr>
+            <td class="border p-2 font-bold">Photo</td>
+            {% for product in products %}
+            <td class="border p-2">
+                {% if product.image_url %}
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" class="h-32 w-full object-cover">
+                {% endif %}
+            </td>
+            {% endfor %}
+        </tr>
+        <tr>
+            <td class="border p-2 font-bold">Price</td>
+            {% for product in products %}
+            <td class="border p-2 text-blue-700 font-bold">NPR {{ product.price }}</td>
+            {% endfor %}
+        </tr>
+        <tr>
+            <td class="border p-2 font-bold">Old Price</td>
+            {% for product in products %}
+            <td class="border p-2 line-through text-gray-500">NPR {{ product.old_price }}</td>
+            {% endfor %}
+        </tr>
+        <tr>
+            <td class="border p-2 font-bold">Category</td>
+            {% for product in products %}
+            <td class="border p-2">{{ product.category.name }}</td>
+            {% endfor %}
+        </tr>
+        <tr>
+            <td class="border p-2 font-bold">Stock</td>
+            {% for product in products %}
+            <td class="border p-2">{% if product.in_stock %}In Stock{% else %}Out of Stock{% endif %}</td>
+            {% endfor %}
+        </tr>
+        <tr>
+            <td class="border p-2 font-bold">Description</td>
+            {% for product in products %}
+            <td class="border p-2">{{ product.description }}</td>
+            {% endfor %}
+        </tr>
+        <tr>
+            <td class="border p-2"></td>
+            {% for product in products %}
+            <td class="border p-2"><a href="/compare/remove/{{ product.id }}/" class="text-red-600">Remove</a></td>
+            {% endfor %}
+        </tr>
+    </table>
+    {% else %}
+    <p>No products to compare yet. Add products from the homepage.</p>
+    {% endif %}
+
+    <a href="/" class="inline-block bg-gray-700 text-white px-3 py-1 mt-6">Back to Home</a>
+{% endblock %}
