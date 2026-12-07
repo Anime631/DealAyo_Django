@@ -9,6 +9,8 @@
     <p id="cart-total" class="text-xl font-bold mt-4"></p>
 
     <a href="/" class="inline-block bg-gray-700 text-white px-3 py-1 mt-4">Continue Shopping</a>
+    <button id="order-btn" class="bg-green-600 text-white px-4 py-2 mt-4">Place Order</button>
+    <p id="order-msg" class="mt-3 font-bold text-green-700"></p>
 
     {% csrf_token %}
     <script>
@@ -43,6 +45,7 @@
                     + '</div>';
             });
             totalEl.textContent = 'Total: NPR ' + total;
+           
 
             document.querySelectorAll('.remove-btn').forEach(function(btn) {
                 btn.addEventListener('click', function() {
@@ -60,4 +63,24 @@
     }
     loadCart();
     </script>
+    <script>
+document.getElementById('order-btn').addEventListener('click', function() {
+    fetch('/api/orders/checkout/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    }).then(function(response) {
+        return response.json().then(function(data) {
+            var msg = document.getElementById('order-msg');
+            if (response.status === 201) {
+                msg.textContent = 'Order placed successfully! Order ID: ' + data.id + ', Total: NPR ' + data.total;
+                loadCart();
+            } else {
+                msg.textContent = data.error;
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

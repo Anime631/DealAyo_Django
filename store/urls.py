@@ -23,4 +23,8 @@ urlpatterns = [
     path('compare/', views.compare_page, name='compare_page'),
     path('compare/add/<int:id>/', views.compare_add, name='compare_add'),
     path('compare/remove/<int:id>/', views.compare_remove, name='compare_remove'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('review/delete/<int:id>/', views.review_delete, name='review_delete'),
+    path('api/orders/', api_views.order_list, name='api_order_list'),
+    path('api/orders/checkout/', api_views.checkout, name='api_checkout'),
 ]

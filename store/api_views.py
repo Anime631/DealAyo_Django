@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from .models import Category, Product, CartItem, WishlistItem
-from .serializers import CategorySerializer, ProductSerializer, CartItemSerializer, WishlistItemSerializer
+from .serializers import CategorySerializer, ProductSerializer, CartItemSerializer, WishlistItemSerializer, OrderItem, Order, OrderSerializer
 
 @api_view(['GET'])
 def product_list(request):
@@ -100,3 +100,27 @@ def wishlist_remove(request, id):
     item = get_object_or_404(WishlistItem, id=id, user=request.user)
     item.delete()
     return Response({'message': 'Item removed from wishlist'})
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def checkout(request):
+    cart_items = CartItem.objects.filter(user=request.user)
+    if not cart_items:
+        return Response({'error': 'Cart is empty'}, status=status.HTTP_400_BAD_REQUEST)
+    total = 0
+    for item in cart_items:
+        total += item.product.price * item.quantity
+    order = Order.objects.create(user=request.user, total=total)
+    for item in cart_items:
+        OrderItem.objects.create(order=order, product=item.product, price=item.product.price, quantity=item.quantity)
+    cart_items.delete()
+    serializer = OrderSerializer(order)
+    return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def order_list(request):
+    orders = Order.objects.filter(user=request.user).order_by('-id')
+    serializer = OrderSerializer(orders, many=True)
+    return Response(serializer.data)

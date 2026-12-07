@@ -26,10 +26,22 @@
             </form>
 
             <nav class="space-x-4">
-                <a href="/" class="hover:text-blue-700">Home</a>
-                <a href="/cart/" class="hover:text-blue-700">Cart</a>
-                <a href="/login/" class="hover:text-blue-700">Login</a>
-            </nav>
+    <a href="/" class="hover:text-blue-700">Home</a>
+    <a href="/cart/" class="hover:text-blue-700">Cart</a>
+    <a href="/compare/" class="hover:text-blue-700">Compare</a>
+    {% if user.is_authenticated %}
+        <span>Hi, {{ user.username }}</span>
+        {% if user.is_staff %}
+<a href="/admin/" class="hover:text-blue-700">Admin</a>
+{% endif %}
+        <form method="post" action="/logout/" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="hover:text-blue-700">Logout</button>
+        </form>
+    {% else %}
+        <a href="/login/" class="hover:text-blue-700">Login</a>
+    {% endif %}
+</nav>
         </div>
 
         <div class="border-t">

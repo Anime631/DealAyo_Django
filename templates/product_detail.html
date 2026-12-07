@@ -24,7 +24,61 @@
     <p class="text-red-600 font-bold mt-4">Out of Stock</p>
     {% endif %}
 
-    <a href="#" class="inline-block bg-blue-700 text-white px-4 py-2 rounded mt-4">Add to Cart</a>
+    <button class="add-cart-btn bg-blue-700 text-white px-4 py-2" data-product-id="{{ product.id }}">Add to Cart</button>
     <a href="/" class="inline-block bg-gray-200 px-4 py-2 rounded mt-4 ml-2">Back to Home</a>
 </div>
+
+<h2 class="text-2xl font-bold mt-8 mb-4">Reviews</h2>
+{% for review in reviews %}
+<div class="bg-white p-4 shadow mb-3">
+    <p class="font-bold">{{review.user.username}} - {{review.rating}}/5</p>
+    <p>{{review.comment}}</p>
+    <p class="text-sm text-gray-500">{{review.created_at}}</p>
+    {% if review.user == user or user.is_staff %}
+<a href="/review/delete/{{ review.id }}/" class="text-red-600 text-sm">Delete</a>
+{% endif %}
+</div>
+{% empty %}
+<p>No review yet. Be the first to review this product.</p>
+{% endfor %}
+
+{% if user.is_authenticated %}
+<form method="post" class="bg-white p-4 shadow mt-4">
+    {% csrf_token %}
+    <p class="font-bold mb-2">Write Your Own Review</p>
+    <label>Rating:</label>
+    <select name="rating" class="border p-2 mb-3">
+        <option value="5">5</option>
+        <option value="4">4</option>
+        <option value="3">3</option>
+        <option value="2">2</option>
+        <option value="1">1</option>
+    </select>
+    <textarea name="comment" rows="3" required class="w-full border p-2 mb-3" placeholder="Write your review..."></textarea>    
+    <button type="submit" class="bg-blue-700 text-white px-4 py-2">Post Review</button>
+</form>
+{% else %}
+<p class="mt-4"><a href="/login/" class="text-blue-700">Login</a>to write a review.</p>
+{% endif %}
+{% csrf_token %}
+<script>
+document.querySelectorAll('.add-cart-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        fetch('/api/cart/add/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({product: Number(btn.dataset.productId), quantity: 1})
+        }).then(function(response) {
+            if (response.status === 403) {
+                window.location.href = '/login/';
+            } else {
+                btn.textContent = 'Added ✓';
+            }
+        });
+    });
+});
+</script>
 {% endblock %}
